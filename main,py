@@ -1,0 +1,140 @@
+
+from abc import ABC, abstractmethod
+
+class Course(ABC):
+    def __init__(self, course_id, course_name, credit_hours, capacity):
+        self.course_id = course_id
+        self.course_name = course_name
+        self.__credit_hours = credit_hours
+        self.__capacity = capacity
+
+    def get_credit_hours(self):
+        return self.__credit_hours
+
+    def get_capacity(self):
+        return self.__capacity
+
+    def set_credit_hours(self, hours):
+        if hours > 0:
+            self.__credit_hours = hours
+        else:
+            print("Invalid credit hours!")
+
+    def set_capacity(self, capacity):
+        if capacity > 0:
+            self.__capacity = capacity
+        else:
+            print("Invalid capacity!")
+
+    @abstractmethod
+    def calculate_tuition(self):
+        pass
+
+    @abstractmethod
+    def display_course_info(self):
+        pass
+
+
+class PracticalLab(Course):
+    PRICE_PER_HOUR = 300
+
+    def __init__(self, course_id, course_name, credit_hours, capacity, equipment_fee):
+        super().__init__(course_id, course_name, credit_hours, capacity)
+        self.equipment_fee = equipment_fee
+
+    def calculate_tuition(self):
+        return self.get_credit_hours() * self.PRICE_PER_HOUR + self.equipment_fee
+
+    def display_course_info(self):
+        print(f"{self.course_id} - {self.course_name} (Lab) | Hours: {self.get_credit_hours()} | Fee: {self.equipment_fee}")
+
+
+class TheoreticalLecture(Course):
+    PRICE_PER_HOUR = 250
+
+    def __init__(self, course_id, course_name, credit_hours, capacity, online_link):
+        super().__init__(course_id, course_name, credit_hours, capacity)
+        self.online_link = online_link
+
+    def calculate_tuition(self):
+        base = self.get_credit_hours() * self.PRICE_PER_HOUR
+        return base + (base * 0.05)
+
+    def display_course_info(self):
+        print(f"{self.course_id} - {self.course_name} (Lecture) | Hours: {self.get_credit_hours()} | Link: {self.online_link}")
+
+
+class StudentSchedule:
+    def __init__(self):
+        self.registered_courses = []
+
+    def add_course(self, course):
+        self.registered_courses.append(course)
+        print("Course added successfully!")
+
+    def view_schedule(self):
+        if not self.registered_courses:
+            print("No courses registered.")
+        else:
+            for c in self.registered_courses:
+                print(c.course_id, "-", c.course_name)
+
+    def print_bill(self):
+        total = 0
+        print("\n===== TUITION BILL =====")
+        for c in self.registered_courses:
+            cost = c.calculate_tuition()
+            print(c.course_name, ":", cost)
+            total += cost
+        print("Total =", total)
+
+
+courses = [
+    PracticalLab("CS101", "Programming Lab", 3, 30, 150),
+    PracticalLab("CS102", "Electronics Lab", 2, 25, 200),
+    TheoreticalLecture("MATH101", "Calculus", 3, 100, "zoom.com/math"),
+    TheoreticalLecture("PHY101", "Physics", 4, 80, "zoom.com/physics")
+]
+
+schedule = StudentSchedule()
+
+while True:
+    print("\n===== UNIVERSITY SYSTEM =====")
+    print("1. View Courses")
+    print("2. Register Course")
+    print("3. View Schedule")
+    print("4. Print Bill")
+    print("5. Exit")
+
+    try:
+        choice = int(input("Enter choice: "))
+
+        if choice == 1:
+            for c in courses:
+                c.display_course_info()
+
+        elif choice == 2:
+            cid = input("Enter course ID: ").upper()
+            found = False
+            for c in courses:
+                if c.course_id == cid:
+                    schedule.add_course(c)
+                    found = True
+            if not found:
+                print("Course not found!")
+
+        elif choice == 3:
+            schedule.view_schedule()
+
+        elif choice == 4:
+            schedule.print_bill()
+
+        elif choice == 5:
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice!")
+
+    except ValueError:
+        print("Please enter a number only!")
